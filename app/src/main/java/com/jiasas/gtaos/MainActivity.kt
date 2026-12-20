@@ -1,117 +1,128 @@
-package com.jiasas.gtaos
+package com.jiasas.gtaos // ⚠️ 确认你的包名
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 启用全面屏延伸到系统栏后面
+        enableEdgeToEdge()
+
+        // 隐藏系统状态栏和导航栏（真正的沉浸全屏）
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        windowInsetsController.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+
         setContent {
             GtaPhoneHomeScreen()
         }
     }
 }
 
-// 颜色定义（取色自截图）
-val PhoneBg = Color(0xFF0D0D0D)       // 手机外壳黑底
-val TileRed = Color(0xFF8B1A1A)       // 磁贴暗红
-val TileSelected = Color(0xFFE6E1DC)  // 选中磁贴灰白
+// 配色
+val PhoneBg = Color(0xFF0D0D0D)
+val TileRed = Color(0xFF8B1A1A)
+val TileSelected = Color(0xFFE6E1DC)
 val IconWhite = Color(0xFFFFFFFF)
-val IconDark = Color(0xFF3A1010)      // 选中磁贴上的深色图标
+val IconDarkRed = Color(0xFF3A1010)
 val TextWhite = Color(0xFFE6E6E6)
 val GreenPlus = Color(0xFF3FA34D)
 val RedBack = Color(0xFF9E2020)
 
-// 磁贴数据模型
 data class TileItem(
-    val icon: ImageVector,
-    val badge: Int? = null,
-    val selected: Boolean = false
+    val icon: ImageVector
 )
 
 @Composable
 fun GtaPhoneHomeScreen() {
-    // 磁贴数据：按截图从左到右、从上到下排列（截图里只有8个，第9格留空）
-    val tiles = listOf(
-        TileItem(Icons.Default.Email, badge = 16),
-        TileItem(Icons.Default.Chat, badge = 3),
-        TileItem(Icons.Default.CheckBox),
-        TileItem(Icons.Default.Cloud),
-        TileItem(Icons.Default.Person, selected = true), // 联系人：选中状态
-        TileItem(Icons.Default.Build),
-        TileItem(Icons.Default.PhotoCamera),
-        TileItem(Icons.Default.Language)
-    )
+    val tiles = remember {
+        listOf(
+            TileItem(Icons.Default.Email),
+            TileItem(Icons.AutoMirrored.Filled.Chat),
+            TileItem(Icons.Default.CheckBox),
+            TileItem(Icons.Default.Cloud),
+            TileItem(Icons.Default.Person),
+            TileItem(Icons.Default.Build),
+            TileItem(Icons.Default.PhotoCamera),
+            TileItem(Icons.Default.Language)
+        )
+    }
 
-    // 外层黑底（模拟手机屏幕）
-    Box(
+    var selectedIndex by remember { mutableIntStateOf(-1) }
+
+    // 外层加 padding，底部和两侧更饱满；顶部留出 40dp 给状态栏防刘海
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(PhoneBg)
-            .padding(12.dp)
+            .padding(top = 40.dp, start = 20.dp, end = 20.dp, bottom = 16.dp)
     ) {
-        // 核心手机面板，靠右下角放置（还原游戏里手机在右下角的设定）
-        Column(
+        // ========= 1. 顶部状态栏 =========
+        // 高度加大到 44dp，垂直居中，防止和现代手机挖孔重叠
+        Row(
             modifier = Modifier
-                .width(220.dp)                 // 手机宽度
-                .align(Alignment.BottomEnd)    // 放右下角
-                .clip(RoundedCornerShape(4.dp))
-                .background(Color(0xFF0A0A0A))
-                .padding(10.dp)
+                .fillMaxWidth()
+                .height(44.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // ========= 1. 顶部状态栏 =========
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
-            ) {
-                // 信号格（4根小柱子，用纯 Box 画）
+            Text("周三", color = TextWhite, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                // 信号柱
                 Row(
                     verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(1.5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    val heights = listOf(4.dp, 7.dp, 10.dp, 13.dp)
+                    val heights = listOf(6.dp, 10.dp, 14.dp, 18.dp)
                     heights.forEach { h ->
                         Box(
                             modifier = Modifier
-                                .width(2.dp)
+                                .width(3.dp)
                                 .height(h)
                                 .background(TextWhite)
                         )
                     }
                 }
-                Spacer(Modifier.width(6.dp))
-                Text("周三", color = TextWhite, fontSize = 11.sp)
                 Spacer(Modifier.width(10.dp))
-                // 电池图标（简单矩形 + 正极）
+                // 电池（也稍微放大）
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         modifier = Modifier
-                            .width(14.dp)
-                            .height(8.dp)
-                            .border(1.dp, TextWhite, RoundedCornerShape(1.dp))
-                            .padding(1.5.dp)
+                            .width(22.dp)
+                            .height(12.dp)
+                            .border(1.5.dp, TextWhite, RoundedCornerShape(2.dp))
+                            .padding(2.dp)
                     ) {
                         Box(
                             modifier = Modifier
@@ -121,112 +132,112 @@ fun GtaPhoneHomeScreen() {
                     }
                     Box(
                         modifier = Modifier
-                            .width(1.5.dp)
-                            .height(4.dp)
+                            .width(2.5.dp)
+                            .height(6.dp)
                             .background(TextWhite)
                     )
                 }
-                Spacer(Modifier.width(6.dp))
-                Text("20:23", color = TextWhite, fontSize = 11.sp)
+                Spacer(Modifier.width(10.dp))
+                Text("20:23", color = TextWhite, fontSize = 16.sp, fontWeight = FontWeight.Medium)
             }
+        }
 
-            Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(20.dp))
 
-            // ========= 2. 标题 =========
+        // ========= 2. 标题 =========
+        Text(
+            text = "联系人",
+            color = TextWhite,
+            fontSize = 32.sp,
+            fontWeight = FontWeight.Normal
+        )
+
+        Spacer(Modifier.height(18.dp))
+
+        // ========= 3. 磁贴网格 =========
+        // 间距从 4dp 加到 8dp，更饱满
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            userScrollEnabled = false
+        ) {
+            itemsIndexed(tiles) { index, item ->
+                GtaTile(
+                    item = item,
+                    isSelected = index == selectedIndex,
+                    onClick = {
+                        selectedIndex = if (selectedIndex == index) -1 else index
+                    }
+                )
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        // 分割线
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(Color(0xFF333333))
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        // ========= 4. 底部操作栏 =========
+        // 高度加大到 64dp，图标和 + 号放大，间距拉开
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp),
+            horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "联系人",
-                color = TextWhite,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Normal
+                text = "+",
+                color = GreenPlus,
+                fontSize = 42.sp,
+                fontWeight = FontWeight.Bold
             )
-
-            Spacer(Modifier.height(8.dp))
-
-            // ========= 3. 磁贴网格（3列） =========
-            // 固定高度，避免 LazyVerticalGrid 高度无限问题
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                userScrollEnabled = false
-            ) {
-                itemsIndexed(tiles) { _, item ->
-                    GtaTile(item)
-                }
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            // 分割线
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(Color(0xFF333333))
+            Spacer(Modifier.width(64.dp)) // 按钮间距更大
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Reply,
+                contentDescription = null,
+                tint = RedBack,
+                modifier = Modifier.size(34.dp)
             )
-
-            Spacer(Modifier.height(4.dp))
-
-            // ========= 4. 底部操作栏 =========
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // 绿色加号
-                Text(
-                    text = "+",
-                    color = GreenPlus,
-                    fontSize = 26.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(Modifier.width(28.dp))
-                // 红色返回弯箭头（用旋转的 Return 图标模拟）
-                Icon(
-                    imageVector = Icons.Default.Reply,
-                    contentDescription = null,
-                    tint = RedBack,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(4.dp))
-            }
+            Spacer(Modifier.width(16.dp))
         }
     }
 }
 
 @Composable
-fun GtaTile(item: TileItem) {
-    val bg = if (item.selected) TileSelected else TileRed
-    val fg = if (item.selected) IconDark else IconWhite
+fun GtaTile(
+    item: TileItem,
+    isSelected: Boolean,
+    onClick: () -> Unit
+) {
+    val bg = if (isSelected) TileSelected else TileRed
+    val fg = if (isSelected) IconDarkRed else IconWhite
 
     Box(
         modifier = Modifier
             .aspectRatio(1f)
             .background(bg)
-            .padding(6.dp)
+            .clickable { onClick() }
+            .padding(10.dp)
     ) {
-        // 中央图标
         Icon(
             imageVector = item.icon,
             contentDescription = null,
             tint = fg,
             modifier = Modifier
-                .size(30.dp)
+                .size(48.dp) // 图标稍微放大
                 .align(Alignment.Center)
         )
-
-        // 右上角角标
-        if (item.badge != null && item.badge > 0) {
-            Text(
-                text = item.badge.toString(),
-                color = fg,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopEnd)
-            )
-        }
     }
 }
