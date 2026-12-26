@@ -16,8 +16,8 @@ android {
         applicationId = "com.jiasas.gtaos"
         minSdk = 27
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.beta.2"
+        versionCode = 7
+        versionName = "2.0.beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -43,6 +43,12 @@ dependencies {
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
+
+    val cameraxVersion = "1.4.0"
+    implementation("androidx.camera:camera-core:$cameraxVersion")
+    implementation("androidx.camera:camera-camera2:$cameraxVersion")
+    implementation("androidx.camera:camera-lifecycle:$cameraxVersion")
+    implementation("androidx.camera:camera-view:$cameraxVersion")
 
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
